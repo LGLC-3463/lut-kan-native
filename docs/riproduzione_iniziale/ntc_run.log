@@ -1,0 +1,14 @@
+  NTC S1 B=3920: poly=0.2676 lut=0.1771 fac=0.2700
+  NTC S2 B=4057: poly=0.2965 lut=0.1461 fac=0.9750
+  NTC S3 B=4005: poly=0.3458 lut=0.1549 fac=0.5009
+  NTC S4 B=3973: poly=0.3074 lut=0.1338 fac=0.2127
+  NTC S5 B=3868: poly=0.2500 lut=0.2069 fac=0.7387
+  NTC S6 B=3868: poly=0.2528 lut=0.2190 fac=0.7388
+  NTC S7 B=3845: poly=0.2325 lut=0.2195 fac=0.9482
+  NTC S8 B=4037: poly=0.2940 lut=0.1376 fac=0.7915
+NTC: poly=0.2808 lut=0.1744 ratio=1.61x CI=[1.37,2.03] p=0.0039
+vs factory: 0.6470 -> 0.1744 (3.71x)
+
+real	0m11,539s
+user	0m14,854s
+sys	0m0,232s
