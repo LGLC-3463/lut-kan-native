@@ -1,0 +1,10 @@
+repo: https://github.com/KuznetsovKarazin/lut-kan-native
+commit: 1a33e7c299937c5ad0a11b022da70805aa657420
+describe: v1.0-7-g1a33e7c
+commit date: 2026-05-07
+version = "0.15.0"
+Python 3.12.14
+matplotlib==3.11.2
+numpy==2.5.4
+scipy==1.18.1
+torch==2.15.0+cpu

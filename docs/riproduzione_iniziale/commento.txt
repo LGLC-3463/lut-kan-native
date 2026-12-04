@@ -1,0 +1,16 @@
+Primo esempio di lut-kan-native
+
+Versione: commit 1a33e7c (2026-05-07), 7 commit dopo il tag v1.0. I numeri di versione nei file del progetto non coincidono (pyproject 0.15.0, README v0.16.0, CITATION 0.2.0), quindi come riferimento uso il commit.
+Ambiente: Python 3.12.14, PyTorch 2.15.0 (CPU), NumPy 2.5.4, SciPy 1.18.1, Linux x86_64.
+
+Comandi:
+PYTHONPATH=src python scripts/run_quick.py
+PYTHONPATH=src python scripts/ntc_run.py
+
+Risultati:
+- run_quick.py: completato in 22 s. L'MSE della LUT-KAN a uno strato (0,388) e a tre strati (0,573) rientra negli intervalli indicati dallo script. In questo test, con 200 epoche su un problema 2D, il poly-KAN ottiene un errore molto inferiore (0,028).
+- ntc_run.py: completato in 12 s, su 8 sensori NTC simulati (B +/-3%), con 50 punti di calibrazione e 5 seed per sensore. Il MAE medio è 0,174 °C per la LUT (K=1, L=32), 0,281 °C per il polinomio e 0,647 °C per la calibrazione di fabbrica. Il rapporto polinomio/LUT è 1,61x (IC 95% 1,37-2,03; Wilcoxon p=0,0039). La LUT è migliore del polinomio su tutti gli 8 sensori.
+
+Commento:
+Il risultato NTC coincide con quello salvato nella repository: il file ntc_ci.json rigenerato non presenta differenze. L'ambiente è quindi adeguato e l'esempio è riproducibile.
+Il risultato vale però solo per dati simulati e 50 punti, un numero alto per una calibrazione domestica. Questo script non confronta la LUT con Steinhart-Hart, che nei risultati salvati nella repository ottiene un errore inferiore (circa 0,039 °C con 50 punti rumorosi). Il prossimo passo è valutare il caso con pochi punti e il comportamento fuori dall'intervallo di calibrazione, includendo Steinhart-Hart nel confronto.

@@ -246,3 +246,30 @@ def test_all_sensors_normalized_range(sensor_name, make_fn, calib_fn):
         assert arr.max() < 1.1, (
             f"{sensor_name} {key}.max = {arr.max():.3f} > 1.1"
         )
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Nominal NTC curve must not see the true parameters of a unit
+# ─────────────────────────────────────────────────────────────────────────────
+
+def test_ntc_nominal_curve_ignores_unit_parameters():
+    """Units with different R25 and B share the same datasheet curve."""
+    adc = np.linspace(100.0, 900.0, 50).astype(np.float32)
+    a = sensors.NTCSensorUnit(B=3950.0, R0=10000.0)
+    b = sensors.NTCSensorUnit(B=4060.0, R0=10100.0)
+    np.testing.assert_array_equal(a.T_from_adc_nominal(adc), b.T_from_adc_nominal(adc))
+    np.testing.assert_array_equal(a.T_from_adc_nominal(adc), sensors.ntc_T_from_adc_nominal(adc))
+
+
+def test_ntc_nominal_curve_inverts_nominal_unit():
+    """For a unit at datasheet values the nominal curve recovers the temperature."""
+    T = np.linspace(0.0, 50.0, 101).astype(np.float32)
+    unit = sensors.NTCSensorUnit(B=sensors.NTC_B_NOM, R0=sensors.NTC_R25_NOM)
+    np.testing.assert_allclose(unit.T_from_adc_nominal(unit.adc_from_T(T)), T, atol=1e-3)
+
+
+def test_ntc_nominal_curve_differs_from_truth_when_r25_differs():
+    """A unit with R25 off by 1% reads wrong on the nominal curve, also at 25 °C."""
+    unit = sensors.NTCSensorUnit(B=sensors.NTC_B_NOM, R0=1.01 * sensors.NTC_R25_NOM)
+    T_read = unit.T_from_adc_nominal(unit.adc_from_T(np.array([25.0], dtype=np.float32)))
+    assert abs(float(T_read[0]) - 25.0) > 0.1

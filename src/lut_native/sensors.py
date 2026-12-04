@@ -41,6 +41,24 @@ def add_adc_noise(signal: np.ndarray, sigma: float,
 # 1. NTC Thermistor  (Beta equation, B = 3950 ± 3%)
 # ─────────────────────────────────────────────────────────────────────────────
 
+# Datasheet values shared by every simulated unit. The nominal curve must use
+# only these, never the true parameters of an individual unit.
+NTC_R25_NOM = 10000.0   # ohm at 25 °C
+NTC_B_NOM = 3950.0      # K
+NTC_T0_NOM = 298.15     # K
+NTC_R_FIX_NOM = 10000.0 # ohm, divider resistor
+
+
+def ntc_T_from_adc_nominal(adc: np.ndarray, B_nom: float = NTC_B_NOM,
+                           R25_nom: float = NTC_R25_NOM,
+                           T0_nom: float = NTC_T0_NOM,
+                           R_fix_nom: float = NTC_R_FIX_NOM) -> np.ndarray:
+    """Datasheet (factory) curve: ADC code to °C, identical for all units."""
+    R_ntc = R_fix_nom * adc / (1023.0 - adc + 1e-6)
+    T_K = 1.0 / (1.0 / T0_nom + np.log(R_ntc / R25_nom) / B_nom)
+    return (T_K - 273.15).astype(np.float32)
+
+
 @dataclass
 class NTCSensorUnit:
     """One NTC thermistor unit with individual B-coefficient."""
@@ -57,10 +75,9 @@ class NTCSensorUnit:
         adc = 1023.0 * R_ntc / (self.R_fix + R_ntc)
         return adc.astype(np.float32)
 
-    def T_from_adc_nominal(self, adc: np.ndarray, B_nom: float = 3950.0) -> np.ndarray:
-        R_ntc = self.R_fix * adc / (1023.0 - adc + 1e-6)
-        T_K = 1.0 / (1.0 / self.T0 + np.log(R_ntc / self.R0) / B_nom)
-        return (T_K - 273.15).astype(np.float32)
+    def T_from_adc_nominal(self, adc: np.ndarray, B_nom: float = NTC_B_NOM) -> np.ndarray:
+        """Nominal curve; deliberately ignores this unit's R0, T0 and R_fix."""
+        return ntc_T_from_adc_nominal(adc, B_nom=B_nom)
 
 
 def make_ntc_units(n_units: int = 8, B_nom: float = 3950.0,
