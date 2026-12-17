@@ -1,0 +1,84 @@
+{
+  "protocol_commit": "0fb88375b8e2acb21c4c161302a7a660188101ca",
+  "reference_commit": "1a33e7c299937c5ad0a11b022da70805aa657420",
+  "sensors": {
+    "n_sensors": 20,
+    "seed": 2026,
+    "R25_nom_ohm": 10000.0,
+    "B_nom_K": 3950.0,
+    "R25_tolerance_rel": 0.01,
+    "B_spread_rel": 0.03,
+    "R_fix_ohm": 10000.0
+  },
+  "adc": {
+    "max_code": 1023,
+    "noise_sigma_lsb": 1.0
+  },
+  "reference": {
+    "cal_range_C": [
+      15.0,
+      30.0
+    ],
+    "offset_halfwidth_C": 0.5,
+    "thermometer_sigma_C": 0.1,
+    "one_point_target_C": 22.5
+  },
+  "N_values": [
+    3,
+    5,
+    10,
+    20,
+    50
+  ],
+  "n_campaigns": 5,
+  "measurement_seed": 12,
+  "optimization_seeds": [
+    0,
+    1,
+    2
+  ],
+  "test": {
+    "T_min_C": 0.0,
+    "T_max_C": 50.0,
+    "n_points": 201
+  },
+  "normalization": {
+    "T_lo_C": -5.0,
+    "T_hi_C": 55.0
+  },
+  "polynomial": {
+    "degree_if_N_le_3": 1,
+    "degree_otherwise": 3
+  },
+  "lutkan": {
+    "K": 1,
+    "L": 32,
+    "lambda_2": 1.0,
+    "lr": 0.01,
+    "epochs": 400,
+    "batch_cap": 32,
+    "init_noise_std_rel": 0.0
+  },
+  "methods": [
+    "nominale",
+    "un_punto",
+    "polinomio",
+    "steinhart_hart",
+    "lut_lineare",
+    "lut_kan",
+    "lut_kan_zero"
+  ],
+  "analysis": {
+    "bootstrap_resamples": 10000,
+    "bootstrap_seed": 7,
+    "useful_threshold_C": 0.1
+  },
+  "check": {
+    "sensors": [
+      0,
+      1,
+      2
+    ],
+    "N": 50
+  }
+}
