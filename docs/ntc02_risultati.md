@@ -12,7 +12,7 @@ PYTHONPATH=src python scripts/ntc02_run.py --stage matrice
 PYTHONPATH=src python scripts/ntc02_report.py
 ```
 
-Controllo e matrice sono stati eseguiti dal commit `7623763` con Python 3.14.10, numpy 2.5.5, torch 2.15.0 (CPU), scipy 1.18.1 e matplotlib 3.11.2 su Linux. I seed sono 2026 per i sensori, 12 per le campagne di misura, 0, 1 e 2 per l'ottimizzazione e 7 per il bootstrap; ogni cartella di risultati contiene un file `ambiente.json` con commit, versioni e seed. I dati grezzi sono in `results/ntc02/matrice/risultati.csv`, una riga per sensore, N, campagna, metodo e seed, e in `punti_calibrazione.csv`, che riporta tutte le misure di calibrazione; sintesi, confronti appaiati, variabilità e grafico sono in `results/ntc02/matrice/sintesi/`.
+Il controllo è stato eseguito dal commit `7623763` e la matrice dal commit `b750d1a`, con Python 3.14.10, numpy 2.5.5, torch 2.15.0 (CPU), scipy 1.18.1 e matplotlib 3.11.2 su Linux. I seed sono 2026 per i sensori, 12 per le campagne di misura, 0, 1 e 2 per l'ottimizzazione e 7 per il bootstrap; ogni cartella di risultati contiene un file `ambiente.json` con commit, versioni e seed. I dati grezzi sono in `results/ntc02/matrice/risultati.csv`, una riga per sensore, N, campagna, metodo e seed, e in `punti_calibrazione.csv`, che riporta tutte le misure di calibrazione; sintesi, confronti appaiati, variabilità e grafico sono in `results/ntc02/matrice/sintesi/`.
 
 Il protocollo non fissava il rumore iniziale della LUT-KAN. Il codice del repository aggiunge per default un rumore pari all'1% dell'escursione della tabella iniziale, che nel run NTC originale era nullo perché la tabella partiva da zero, mentre partendo dalla curva nominale sarebbe stato di circa 0,6 °C per cella. Prima di eseguire le prove l'ho posto a zero per entrambe le varianti, così differiscono solo per la tabella di partenza.
 
@@ -56,7 +56,9 @@ Fuori dalla zona, fra 0 e 15 °C e fra 30 e 50 °C, riporto la mediana sui senso
 
 ![MAE, RMSE ed errore massimo al variare di N](../results/ntc02/matrice/sintesi/metriche.png)
 
-Secondo il criterio del protocollo la LUT-KAN nominale non risulta utile per nessun N: nella zona calibrata non migliora di almeno 0,1 °C nessun metodo, con l'unica eccezione della LUT-KAN partita da zero a N = 3 (0,27 °C su tutti i venti sensori). Contro la curva nominale guadagna da 0,04 a 0,07 °C da dieci punti in su, contro la correzione a un punto fino a 0,09 °C, sempre sotto soglia; con il polinomio la differenza non supera 0,011 °C. Steinhart-Hart da cinque punti in su è migliore della LUT-KAN su 19 o 20 sensori, ma solo di 0,009 a 0,016 °C. Va considerato che la curva nominale stessa sbaglia in zona in media 0,105 °C, per cui la soglia era difficile da superare per qualsiasi metodo.
+Rispetto ai metodi classici la LUT-KAN nominale non risulta utile per nessun N secondo il criterio del protocollo: nella zona calibrata il suo vantaggio resta sempre sotto 0,1 °C. Contro la curva nominale guadagna da 0,04 a 0,07 °C da dieci punti in su, contro la correzione a un punto fino a 0,09 °C, sempre sotto soglia; con il polinomio la differenza non supera 0,011 °C. Steinhart-Hart da cinque punti in su è migliore della LUT-KAN su 19 o 20 sensori, ma solo di 0,009 a 0,016 °C. Va considerato che la curva nominale stessa sbaglia in zona in media 0,105 °C, per cui la soglia era difficile da superare per qualsiasi metodo.
+
+Il confronto fra le due inizializzazioni della LUT-KAN è distinto da quello con i metodi classici: a N = 3 la LUT-KAN inizializzata sulla curva nominale sbaglia in zona 0,272 °C in meno della stessa LUT-KAN inizializzata da zero, su tutti i venti sensori.
 
 La correzione a un punto è leggermente peggiore della curva nominale: il rumore della singola lettura usata, circa 0,13 °C, è grande quanto l'errore dovuto alla tolleranza su R25 che dovrebbe correggere. La LUT lineare passa per i punti e ne conserva il rumore, quindi non migliora oltre i cinque punti.
 
@@ -72,7 +74,7 @@ Nessun fit è fallito. Alcune configurazioni sono però al limite dell'identific
 
 ## Discussione e limiti
 
-Nella zona domestica le differenze fra i metodi restano sotto 0,1 °C. Il vantaggio sistematico di Steinhart-Hart è coerente con il simulatore, che genera i dati con il modello β, caso particolare della stessa equazione: il modello contiene la funzione vera e resta solo l'errore dovuto al rumore. Su un termistore reale il vantaggio potrebbe essere minore. Lo stesso esperimento mostra però che il terzo coefficiente, stimato fra 15 e 30 °C, porta Steinhart-Hart a estrapolare peggio della curva nominale.
+Nella zona domestica le differenze fra la LUT-KAN nominale e i metodi classici restano sotto 0,1 °C. Il vantaggio sistematico di Steinhart-Hart è coerente con il simulatore, che genera i dati con il modello β, caso particolare della stessa equazione: il modello contiene la funzione vera e resta solo l'errore dovuto al rumore. Su un termistore reale il vantaggio potrebbe essere minore. Lo stesso esperimento mostra però che il terzo coefficiente, stimato fra 15 e 30 °C, porta Steinhart-Hart a estrapolare peggio della curva nominale.
 
 I risultati valgono per il simulatore: modello β esatto, tolleranze uniformi e indipendenti, resistenza del partitore esatta, conversione continua con rumore gaussiano di 1 LSB e senza quantizzazione, letture di prova senza rumore, termometro senza errore sistematico, nessun autoriscaldamento, ritardo termico o deriva, e convertitore a 10 bit diverso da quello a 12 bit dell'ESP32-C3. Inoltre la zona calibrata contiene 25 °C, dove la curva nominale è più precisa.
 
